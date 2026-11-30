@@ -1,0 +1,84 @@
+name: Build MeowTok Android APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tiktok_apk_url:
+        description: "Direct URL to stock TikTok APK (builds ready standalone MeowTok.apk)"
+        required: false
+        default: ""
+      create_release:
+        description: "Publish GitHub Release"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout MeowTok-Android
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Compile MeowTok Module APK
+        run: gradle assembleRelease --no-daemon
+
+      - name: Prepare dist artifacts
+        run: |
+          set -euo pipefail
+          VER=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
+          echo "MOD_VER=$VER" >> "$GITHUB_ENV"
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk "dist/MeowTok-Module-${VER}.apk"
+
+      - name: Repack standalone patched MeowTok.apk (via LSPatch)
+        env:
+          APK_URL: ${{ inputs.tiktok_apk_url || secrets.TIKTOK_APK_URL }}
+        run: |
+          if [ -n "$APK_URL" ]; then
+            curl -fL --retry 3 -o /tmp/TikTok.apk "$APK_URL"
+            bash build/repack.sh /tmp/TikTok.apk "dist/MeowTok-Module-${MOD_VER}.apk"
+          else
+            echo "No TIKTOK_APK_URL secret / input provided — published MeowTok-Module-${MOD_VER}.apk (ready for LSPosed or local build/repack.sh)."
+          fi
+
+      - name: List dist artifacts
+        run: ls -lh dist/
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: MeowTok-Android-${{ env.MOD_VER }}
+          path: dist/*
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || inputs.create_release == true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', env.MOD_VER) }}
+          name: "MeowTok Android ${{ env.MOD_VER }} (by @m3owmeres)"
+          body: |
+            MeowTok Android ${{ env.MOD_VER }} (by @m3owmeres)
+
+            • Без рекламы, скачивание видео/фото без водяного знака, автопрокрутка, точные даты, экономия трафика
+            • Смена региона (16 стран) + Режим призрака (истории, профиль, печать, прочтение, онлайн) + анти-телеметрия
+            • Прямое сохранение треков в Яндекс Музыку и Spotify (без файлов) + SponsorBlock
+            • Оформление: Liquid Glass, OLED, 🎄 Новогодняя тема со снегом и гирляндой
+            • Встроенное автообновление прямо из GitHub Releases
+          files: dist/*

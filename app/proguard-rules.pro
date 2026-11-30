@@ -1,0 +1,2 @@
+-keep class com.m3owmeres.meowtok.hooks.** { *; }
+-dontwarn de.robv.android.xposed.**
