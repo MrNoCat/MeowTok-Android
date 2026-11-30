@@ -13,6 +13,7 @@ import com.m3owmeres.meowtok.core.MeowPrefs
 import com.m3owmeres.meowtok.core.MeowReflect
 import com.m3owmeres.meowtok.core.MeowUpdater
 import com.m3owmeres.meowtok.theme.MeowNewYearOverlay
+import com.m3owmeres.meowtok.theme.MeowSplashOverlay
 import com.m3owmeres.meowtok.theme.MeowTheme
 import com.m3owmeres.meowtok.ui.MeowSettingsDialog
 import de.robv.android.xposed.XC_MethodHook
@@ -43,9 +44,12 @@ object ThemeAndUIHook {
                 val lo = clsName.lowercase()
                 val isExcluded = lo.contains("splash") || lo.contains("login") || lo.contains("webview") || lo.contains("permission")
 
-                // Apply New Year overlay across TikTok screens
+                // Apply New Year overlay & exact iOS-style MeowTok cold-launch splash
                 act.window?.decorView?.post {
                     try {
+                        if (!isExcluded && (lo.contains("main") || lo.contains("feed") || lo.contains("host"))) {
+                            MeowSplashOverlay.showOnceIfNeeded(act)
+                        }
                         MeowNewYearOverlay.sync(act)
                         if (!isExcluded && (lo.contains("main") || lo.contains("feed") || lo.contains("setting") || lo.contains("profile") || lo.contains("host"))) {
                             ensureMeowPill(act)

@@ -9,12 +9,13 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.view.Gravity
 import android.view.ViewGroup
-import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import com.m3owmeres.meowtok.core.MeowAssets
 import com.m3owmeres.meowtok.core.MeowLogger
 import com.m3owmeres.meowtok.core.MeowPrefs
 import com.m3owmeres.meowtok.core.MeowUpdater
@@ -40,24 +41,38 @@ object MeowSettingsDialog {
         }
         scroll.addView(root)
 
-        // Header banner
+        // Header banner with exact iOS MeowTok cat icon
         val header = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
             background = MeowTheme.roundedCard(activity, 20, MeowTheme.cardBg, MeowTheme.borderStroke)
-            setPadding(dp(16), dp(14), dp(16), dp(14))
+            setPadding(dp(14), dp(14), dp(16), dp(14))
         }
-        header.addView(TextView(activity).apply {
+        val iconPx = dp(52)
+        val catBmp = MeowAssets.roundedCatIcon(activity, iconPx, dp(14).toFloat())
+        if (catBmp != null) {
+            header.addView(ImageView(activity).apply {
+                setImageBitmap(catBmp)
+                layoutParams = LinearLayout.LayoutParams(iconPx, iconPx).apply { rightMargin = dp(12) }
+            })
+        }
+        val headerText = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        headerText.addView(TextView(activity).apply {
             text = "🐾 MeowTok ${MeowVersion.VERSION}"
             setTextColor(Color.WHITE)
-            textSize = 20f
+            textSize = 19.5f
             typeface = Typeface.DEFAULT_BOLD
         })
-        header.addView(TextView(activity).apply {
-            text = "${MeowVersion.EDITION} · ${MeowVersion.OWNER} · Android"
+        headerText.addView(TextView(activity).apply {
+            text = "${MeowVersion.EDITION} · ${MeowVersion.OWNER}"
             setTextColor(MeowTheme.textMuted)
             textSize = 13f
-            setPadding(0, dp(3), 0, 0)
+            setPadding(0, dp(2), 0, 0)
         })
+        header.addView(headerText)
         root.addView(header)
 
         // 1. Feed & Video

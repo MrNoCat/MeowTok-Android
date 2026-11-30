@@ -1,15 +1,17 @@
 package com.m3owmeres.meowtok.hooks
 
+import com.m3owmeres.meowtok.core.MeowAssets
 import com.m3owmeres.meowtok.core.MeowLogger
 import com.m3owmeres.meowtok.core.MeowVersion
 import de.robv.android.xposed.IXposedHookLoadPackage
+import de.robv.android.xposed.IXposedHookZygoteInit
 import de.robv.android.xposed.callbacks.XC_LoadPackage
 
 /**
  * Main Xposed / LSPosed / LSPatch entry point for MeowTok Android.
  * Each subsystem is isolated in its own try/catch so a TikTok update never crashes the app.
  */
-class MeowTokEntry : IXposedHookLoadPackage {
+class MeowTokEntry : IXposedHookZygoteInit, IXposedHookLoadPackage {
     companion object {
         private val TARGET_PACKAGES = setOf(
             "com.zhiliaoapp.musically",
@@ -17,6 +19,10 @@ class MeowTokEntry : IXposedHookLoadPackage {
             "com.zhiliaoapp.musically.go",
             "com.ss.android.ugc.aweme"
         )
+    }
+
+    override fun initZygote(startupParam: IXposedHookZygoteInit.StartupParam) {
+        MeowAssets.moduleApkPath = startupParam.modulePath
     }
 
     override fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {

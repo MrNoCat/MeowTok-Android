@@ -39,11 +39,12 @@ jobs:
       - name: Compile MeowTok core payload
         run: gradle assembleRelease --no-daemon
 
-      - name: Build ready standalone MeowTok.apk (no separate modules)
+      - name: Build ready standalone MeowTok.apk (exact iOS icon + MeowTok name)
         env:
           APK_URL: ${{ inputs.tiktok_apk_url || secrets.TIKTOK_APK_URL || 'https://github.com/MrNoCat/MeowTok-Android/releases/download/base-tiktok/TikTok.apk' }}
         run: |
           set -euo pipefail
+          python3 -c "import PIL" 2>/dev/null || pip3 install -q Pillow
           VER=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
           echo "MOD_VER=$VER" >> "$GITHUB_ENV"
           mkdir -p dist
