@@ -27,10 +27,12 @@ import com.m3owmeres.meowtok.core.MeowLogger
 import com.m3owmeres.meowtok.core.MeowPrefs
 import com.m3owmeres.meowtok.core.MeowUpdater
 import com.m3owmeres.meowtok.core.MeowVersion
+import com.m3owmeres.meowtok.hooks.FloatingTabBarHook
 import com.m3owmeres.meowtok.hooks.FunAndVisualsHook
 import com.m3owmeres.meowtok.hooks.MusicSaveHook
 import com.m3owmeres.meowtok.hooks.RegionHook
 import com.m3owmeres.meowtok.theme.MeowNewYearOverlay
+import com.m3owmeres.meowtok.theme.MeowTabIcons
 import com.m3owmeres.meowtok.theme.MeowTheme
 
 /**
@@ -423,17 +425,101 @@ object MeowSettingsDialog {
         }
 
         private fun buildAppearancePage(parent: LinearLayout) {
-            addGroupHeader(parent, "СТИЛЬ ИНТЕРФЕЙСА")
+            // Live mini floating-tabbar preview card (exact iOS CLDNewYearMakeLivePreviewView counterpart!)
+            val previewWrap = MeowCardFrame(activity, MeowTheme.cardRadiusDp - 2, MeowTheme.surface2).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                    bottomMargin = dp(12)
+                }
+            }
+            val previewCol = LinearLayout(activity).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(14), dp(14), dp(14), dp(12))
+            }
+            previewCol.addView(TextView(activity).apply {
+                text = "Предпросмотр · ${MeowTheme.DESIGN_NAMES[MeowTheme.style]}"
+                setTextColor(MeowTheme.textMuted)
+                textSize = 11.5f
+                typeface = MeowTheme.bodyFont(activity, bold = true)
+                setPadding(0, 0, 0, dp(8))
+            })
+            val miniBar = MeowCardFrame(activity, 24, MeowTheme.cardBg).apply {
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52))
+            }
+            val miniRow = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(8), dp(6), dp(8), dp(6))
+            }
+            // Active "Главная" pill
+            val homePill = LinearLayout(activity).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                background = MeowTheme.pill(activity, MeowTheme.pillBg, 20)
+                setPadding(dp(10), dp(6), dp(12), dp(6))
+                layoutParams = LinearLayout.LayoutParams(0, dp(38), 1.7f)
+                addView(ImageView(activity).apply {
+                    setImageBitmap(MeowTabIcons.tabIcon(0, true, dp(20)))
+                    layoutParams = LinearLayout.LayoutParams(dp(20), dp(20)).apply { rightMargin = dp(5) }
+                })
+                addView(TextView(activity).apply {
+                    text = "Главная"
+                    setTextColor(MeowTheme.pillFg)
+                    textSize = 12f
+                    typeface = MeowTheme.displayFont(activity, bold = true)
+                })
+            }
+            miniRow.addView(homePill)
+            miniRow.addView(ImageView(activity).apply {
+                setImageBitmap(MeowTabIcons.tabIcon(1, false, dp(22)))
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                layoutParams = LinearLayout.LayoutParams(0, dp(36), 1f)
+            })
+            miniRow.addView(TextView(activity).apply {
+                text = "+"
+                textSize = 20f
+                setTextColor(if (MeowTheme.isNewYear) Color.WHITE else MeowTheme.pillFg)
+                typeface = MeowTheme.displayFont(activity, bold = true)
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(12).toFloat()
+                    setColor(if (MeowTheme.isNewYear) 0xFF8BE9B5.toInt() else MeowTheme.pillBg)
+                }
+                layoutParams = LinearLayout.LayoutParams(dp(40), dp(34))
+            })
+            miniRow.addView(ImageView(activity).apply {
+                setImageBitmap(MeowTabIcons.tabIcon(2, false, dp(22)))
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                layoutParams = LinearLayout.LayoutParams(0, dp(36), 1f)
+            })
+            miniRow.addView(ImageView(activity).apply {
+                val cat = MeowAssets.roundedCatIcon(activity, dp(24), dp(12).toFloat())
+                if (cat != null) setImageBitmap(cat) else setImageBitmap(MeowTabIcons.tabIcon(3, false, dp(22)))
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                layoutParams = LinearLayout.LayoutParams(0, dp(36), 1f)
+            })
+            miniBar.addView(miniRow)
+            previewCol.addView(miniBar)
+            previewWrap.addView(previewCol)
+            parent.addView(previewWrap)
+
+            addGroupHeader(parent, "СТИЛЬ ИНТЕРФЕЙСА И ТАББАР")
             val gStyle = newGroupCard()
-            addActionRow(gStyle, "Дизайн: ${MeowTheme.DESIGN_NAMES[MeowTheme.style]}", "MeowTok · Liquid Glass · Nothing UI · 🎄 Новый год", showDivider = false) {
+            addActionRow(gStyle, "Дизайн: ${MeowTheme.DESIGN_NAMES[MeowTheme.style]}", "MeowTok · Liquid Glass · Nothing UI · 🎄 Новый год", showDivider = true) {
                 AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                     .setTitle("Стиль интерфейса")
                     .setItems(MeowTheme.DESIGN_NAMES) { _, idx ->
                         MeowPrefs.setInt(MeowPrefs.THEME_STYLE, idx)
+                        MeowTabIcons.clearCache()
                         MeowNewYearOverlay.sync(activity)
+                        FloatingTabBarHook.sync(activity)
                         render()
                     }.show()
             }
+            addToggleRow(gStyle, "Плавающий таббар MeowTok", "Капсульный нижний бар с иконками как в iOS", MeowPrefs.FLOATING_TABBAR, true, true) {
+                FloatingTabBarHook.sync(activity)
+            }
+            addToggleRow(gStyle, "Шрифт Nunito во всём TikTok", "Фирменный скруглённый шрифт MeowTok везде", MeowPrefs.GLOBAL_FONT, true, false)
             parent.addView(gStyle.first)
 
             // Exact 6 iOS Accent Presets selector
@@ -465,7 +551,9 @@ object MeowSettingsDialog {
                     setOnClickListener {
                         if (MeowTheme.isNewYear) MeowPrefs.setInt(MeowPrefs.NEWYEAR_PALETTE, idx)
                         else MeowPrefs.setInt(MeowPrefs.ACCENT_PRESET, idx)
+                        MeowTabIcons.clearCache()
                         MeowNewYearOverlay.sync(activity)
+                        FloatingTabBarHook.sync(activity)
                         render()
                     }
                 }

@@ -61,6 +61,12 @@ object ThemeAndUIHook {
                         }
                         FunAndVisualsHook.applyToActivity(act)
                         MeowNewYearOverlay.sync(act)
+                        MusicBarHook.attachIfMusicScreen(act)
+                        if (!isExcluded && (lo.contains("main") || lo.contains("feed") || lo.contains("host"))) {
+                            FloatingTabBarHook.sync(act)
+                            // Re-sync after TikTok finishes async tab layout inflation
+                            act.window?.decorView?.postDelayed({ runCatching { FloatingTabBarHook.sync(act) } }, 650L)
+                        }
                         if (!isExcluded && (lo.contains("main") || lo.contains("feed") || lo.contains("setting") || lo.contains("profile") || lo.contains("host"))) {
                             ensureMeowPill(act)
                         }

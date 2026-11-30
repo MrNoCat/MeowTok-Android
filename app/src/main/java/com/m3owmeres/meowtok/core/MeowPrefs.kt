@@ -97,6 +97,8 @@ object MeowPrefs {
     const val NEWYEAR_SNOW = "newyear_snow"
     const val NEWYEAR_GARLAND = "newyear_garland"
     const val NEWYEAR_SNOWCAPS = "newyear_snowcaps"
+    const val FLOATING_TABBAR = "floating_tabbar"
+    const val GLOBAL_FONT = "global_font"
     const val LIKE_MORPH = "like_morph"
     const val TYPING_DUST = "typing_dust"
     const val OLED_BURNIN_GUARD = "oled_burnin_guard"
@@ -160,6 +162,8 @@ object MeowPrefs {
     val newYearSnow: Boolean get() = getBool(NEWYEAR_SNOW, true)
     val newYearGarland: Boolean get() = getBool(NEWYEAR_GARLAND, true)
     val newYearSnowcaps: Boolean get() = getBool(NEWYEAR_SNOWCAPS, true)
+    val floatingTabBar: Boolean get() = getBool(FLOATING_TABBAR, true)
+    val globalFont: Boolean get() = getBool(GLOBAL_FONT, true)
     val likeMorph: Boolean get() = getBool(LIKE_MORPH, true)
     val typingDust: Boolean get() = getBool(TYPING_DUST, false)
     val oledBurnInGuard: Boolean get() = getBool(OLED_BURNIN_GUARD, false)

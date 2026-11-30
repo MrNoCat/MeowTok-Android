@@ -39,6 +39,7 @@ class MeowTokEntry : IXposedHookZygoteInit, IXposedHookLoadPackage {
         runSafely("SponsorBlockHook") { SponsorBlockHook.install(lpparam) }
         runSafely("FunAndVisualsHook") { FunAndVisualsHook.install(lpparam) }
         runSafely("InboxAndCommentsHook") { InboxAndCommentsHook.install(lpparam) }
+        runSafely("GlobalStyleHook") { GlobalStyleHook.install(lpparam) }
     }
 
     private inline fun runSafely(name: String, block: () -> Unit) {
