@@ -44,13 +44,13 @@ object AdBlockHook {
             })
         }
 
-        // 3. Skip Splash Ad screen on cold start (also speeds up launch)
-        val splashCls = MeowReflect.findClassAny(
+        // 3. Skip commercial splash ad overlays only (NEVER finish TikTok's launcher SplashActivity!)
+        val splashAdCls = MeowReflect.findClassAny(
             cl,
-            "com.ss.android.ugc.aweme.splash.SplashActivity",
-            "com.bytedance.ies.ugc.aweme.commercialize.splash.show.NormalSplashAdActivity"
+            "com.bytedance.ies.ugc.aweme.commercialize.splash.show.NormalSplashAdActivity",
+            "com.bytedance.ies.ugc.aweme.commercialize.splash.topview.TopViewSplashActivity"
         )
-        MeowReflect.hookAllSafe(splashCls, "onCreate", object : XC_MethodHook() {
+        MeowReflect.hookAllSafe(splashAdCls, "onCreate", object : XC_MethodHook() {
             override fun afterHookedMethod(param: MethodHookParam) {
                 if (MeowPrefs.noAds || MeowPrefs.fastLaunch) {
                     (param.thisObject as? android.app.Activity)?.finish()

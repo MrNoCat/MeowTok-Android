@@ -36,27 +36,21 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: Compile MeowTok Module APK
+      - name: Compile MeowTok core payload
         run: gradle assembleRelease --no-daemon
 
-      - name: Prepare dist artifacts
+      - name: Build ready standalone MeowTok.apk (no separate modules)
+        env:
+          APK_URL: ${{ inputs.tiktok_apk_url || secrets.TIKTOK_APK_URL || 'https://github.com/MrNoCat/MeowTok-Android/releases/download/base-tiktok/TikTok.apk' }}
         run: |
           set -euo pipefail
           VER=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
           echo "MOD_VER=$VER" >> "$GITHUB_ENV"
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk "dist/MeowTok-Module-${VER}.apk"
-
-      - name: Repack standalone patched MeowTok.apk (via LSPatch)
-        env:
-          APK_URL: ${{ inputs.tiktok_apk_url || secrets.TIKTOK_APK_URL }}
-        run: |
-          if [ -n "$APK_URL" ]; then
-            curl -fL --retry 3 -o /tmp/TikTok.apk "$APK_URL"
-            bash build/repack.sh /tmp/TikTok.apk "dist/MeowTok-Module-${MOD_VER}.apk"
-          else
-            echo "No TIKTOK_APK_URL secret / input provided — published MeowTok-Module-${MOD_VER}.apk (ready for LSPosed or local build/repack.sh)."
-          fi
+          cp app/build/outputs/apk/release/app-release.apk /tmp/MeowTok-Core.apk
+          curl -fL --retry 3 -o /tmp/TikTok.apk "$APK_URL"
+          bash build/repack.sh /tmp/TikTok.apk /tmp/MeowTok-Core.apk
+          rm -f /tmp/MeowTok-Core.apk /tmp/TikTok.apk
 
       - name: List dist artifacts
         run: ls -lh dist/
@@ -65,7 +59,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: MeowTok-Android-${{ env.MOD_VER }}
-          path: dist/*
+          path: dist/MeowTok-${{ env.MOD_VER }}.apk
 
       - name: Publish GitHub Release
         if: startsWith(github.ref, 'refs/tags/v') || inputs.create_release == true
@@ -74,11 +68,13 @@ jobs:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', env.MOD_VER) }}
           name: "MeowTok Android ${{ env.MOD_VER }} (by @m3owmeres)"
           body: |
-            MeowTok Android ${{ env.MOD_VER }} (by @m3owmeres)
+            MeowTok Android ${{ env.MOD_VER }} (by @m3owmeres) — готовое пропатченное приложение, ставится сразу без root и без отдельных модулей!
 
             • Без рекламы, скачивание видео/фото без водяного знака, автопрокрутка, точные даты, экономия трафика
             • Смена региона (16 стран) + Режим призрака (истории, профиль, печать, прочтение, онлайн) + анти-телеметрия
             • Прямое сохранение треков в Яндекс Музыку и Spotify (без файлов) + SponsorBlock
             • Оформление: Liquid Glass, OLED, 🎄 Новогодняя тема со снегом и гирляндой
             • Встроенное автообновление прямо из GitHub Releases
-          files: dist/*
+
+            Установка: удалите оригинальный TikTok (если установлен) и установите `MeowTok-${{ env.MOD_VER }}.apk`.
+          files: dist/MeowTok-${{ env.MOD_VER }}.apk

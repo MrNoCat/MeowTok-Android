@@ -21,10 +21,10 @@ if [ ! -f "$LSPATCH_JAR" ]; then
   curl -fL --retry 3 -o "$LSPATCH_JAR" "$LSPATCH_URL"
 fi
 
-echo "Embedding MeowTok module into TikTok APK via LSPatch (non-root standalone mode)..."
+echo "Embedding MeowTok into TikTok APK (standalone non-root app, no manager/modules needed)..."
 PATCH_TMP="$(mktemp -d)"
 java -Xmx4g -jar "$LSPATCH_JAR" "$TIKTOK_APK" \
-  -m "$MODULE_APK" \
+  --embed "$MODULE_APK" \
   -l 2 \
   -o "$PATCH_TMP" \
   -f
@@ -34,4 +34,7 @@ VER=$(grep -oE 'versionName = "[^"]+"' app/build.gradle.kts | cut -d'"' -f2)
 FINAL="$OUT_DIR/MeowTok-${VER:-1.0.0}.apk"
 mv -f "$PATCHED" "$FINAL"
 rm -rf "$PATCH_TMP"
-echo "Done! Standalone patched APK: $FINAL"
+
+echo "Verifying embedded standalone payload inside $FINAL:"
+unzip -l "$FINAL" | grep -iE "lspatch|meowtok" | head -n 15 || true
+echo "Done! Standalone ready app: $FINAL"

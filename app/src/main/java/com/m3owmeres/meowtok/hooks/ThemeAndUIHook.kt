@@ -40,14 +40,22 @@ object ThemeAndUIHook {
                 topActivityRef = WeakReference(act)
 
                 val clsName = act.javaClass.name
-                // Apply New Year overlay across TikTok screens
-                MeowNewYearOverlay.sync(act)
+                val lo = clsName.lowercase()
+                val isExcluded = lo.contains("splash") || lo.contains("login") || lo.contains("webview") || lo.contains("permission")
 
-                // Inject sleek MeowTok settings pill on MainActivity & Settings screens
-                if (clsName.contains("MainActivity", ignoreCase = true) ||
-                    clsName.contains("Setting", ignoreCase = true)
-                ) {
-                    ensureMeowPill(act)
+                // Apply New Year overlay across TikTok screens
+                act.window?.decorView?.post {
+                    try {
+                        MeowNewYearOverlay.sync(act)
+                        if (!isExcluded && (lo.contains("main") || lo.contains("feed") || lo.contains("setting") || lo.contains("profile") || lo.contains("host"))) {
+                            ensureMeowPill(act)
+                        }
+                    } catch (t: Throwable) {
+                        MeowLogger.error("ThemeAndUIHook ui attach failed", t)
+                    }
+                }
+
+                if (!isExcluded && (lo.contains("main") || lo.contains("feed") || lo.contains("host"))) {
                     MeowUpdater.checkIfNeeded(act)
                 }
             }
@@ -71,6 +79,26 @@ object ThemeAndUIHook {
             setPadding(dp(9), dp(5), dp(9), dp(5))
             elevation = dp(8).toFloat()
             setOnClickListener { MeowSettingsDialog.show(activity) }
+            setOnLongClickListener {
+                android.app.AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("🐾 MeowTok")
+                    .setItems(
+                        arrayOf(
+                            "Настройки MeowTok",
+                            "Яндекс Музыка (плейлист)",
+                            "Spotify (плейлист)",
+                            "Проверить обновления"
+                        )
+                    ) { _, idx ->
+                        when (idx) {
+                            0 -> MeowSettingsDialog.show(activity)
+                            1 -> MusicSaveHook.openYandexSetup(activity)
+                            2 -> MusicSaveHook.openSpotifySetup(activity)
+                            3 -> MeowUpdater.checkNow(activity, silentIfUpToDate = false)
+                        }
+                    }.show()
+                true
+            }
         }
         val lp = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,
