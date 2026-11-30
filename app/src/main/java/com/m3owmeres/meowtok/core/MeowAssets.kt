@@ -9,12 +9,15 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.Typeface
+import android.os.Build
 import java.io.File
+import java.io.FileOutputStream
 import java.util.zip.ZipFile
 
 /**
- * Loads bundled MeowTok visual assets (exact iOS sleeping-cat icon) from the embedded module APK
- * even when running inside TikTok's process via LSPatch.
+ * Loads bundled MeowTok visual assets (exact iOS sleeping-cat icon & Nunito rounded font)
+ * from the embedded core APK even when running inside TikTok's process via LSPatch.
  */
 object MeowAssets {
     @Volatile
@@ -23,14 +26,22 @@ object MeowAssets {
     @Volatile
     private var cachedRawIcon: Bitmap? = null
 
+    @Volatile
+    private var cachedNunitoRegular: Typeface? = null
+
+    @Volatile
+    private var cachedNunitoBold: Typeface? = null
+
+    private fun resolveApkPath(): String? {
+        return moduleApkPath ?: runCatching {
+            MeowAssets::class.java.protectionDomain?.codeSource?.location?.path
+        }.getOrNull()
+    }
+
     fun loadCatIcon(ctx: Context): Bitmap? {
         cachedRawIcon?.let { return it }
 
-        // 1. Try direct ZipFile read from moduleApkPath (works inside LSPatch & LSPosed)
-        val path = moduleApkPath ?: runCatching {
-            MeowAssets::class.java.protectionDomain?.codeSource?.location?.path
-        }.getOrNull()
-
+        val path = resolveApkPath()
         if (!path.isNullOrBlank() && File(path).exists()) {
             runCatching {
                 ZipFile(path).use { zf ->
@@ -48,7 +59,6 @@ object MeowAssets {
             }
         }
 
-        // 2. Fallback: context assets (when running standalone LauncherActivity)
         runCatching {
             ctx.assets.open("meow_icon.png").use { inp ->
                 val bmp = BitmapFactory.decodeStream(inp)
@@ -58,8 +68,53 @@ object MeowAssets {
                 }
             }
         }
-
         return null
+    }
+
+    fun loadNunito(ctx: Context, bold: Boolean = false): Typeface {
+        val hit = if (bold) cachedNunitoBold else cachedNunitoRegular
+        if (hit != null) return hit
+
+        val fontFile = File(ctx.cacheDir, "cld_nunito.ttf")
+        if (!fontFile.exists() || fontFile.length() < 10_000L) {
+            var extracted = false
+            val path = resolveApkPath()
+            if (!path.isNullOrBlank() && File(path).exists()) {
+                runCatching {
+                    ZipFile(path).use { zf ->
+                        val entry = zf.getEntry("assets/cld_nunito.ttf")
+                        if (entry != null) {
+                            zf.getInputStream(entry).use { inp ->
+                                FileOutputStream(fontFile).use { out -> inp.copyTo(out) }
+                            }
+                            extracted = true
+                        }
+                    }
+                }
+            }
+            if (!extracted) {
+                runCatching {
+                    ctx.assets.open("cld_nunito.ttf").use { inp ->
+                        FileOutputStream(fontFile).use { out -> inp.copyTo(out) }
+                    }
+                }
+            }
+        }
+
+        if (fontFile.exists() && fontFile.length() > 10_000L) {
+            runCatching {
+                val base = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Typeface.Builder(fontFile)
+                        .setFontVariationSettings(if (bold) "'wght' 750" else "'wght' 520")
+                        .build()
+                } else {
+                    Typeface.create(Typeface.createFromFile(fontFile), if (bold) Typeface.BOLD else Typeface.NORMAL)
+                }
+                if (bold) cachedNunitoBold = base else cachedNunitoRegular = base
+                return base
+            }
+        }
+        return Typeface.create("sans-serif-rounded", if (bold) Typeface.BOLD else Typeface.NORMAL)
     }
 
     fun roundedCatIcon(ctx: Context, sizePx: Int, cornerRadiusPx: Float): Bitmap? {

@@ -89,9 +89,11 @@ object MeowPrefs {
     const val SP_PLAYLIST_ID = "sp_playlist_id"
     const val SP_PLAYLIST_TITLE = "sp_playlist_title"
 
-    // 5. Appearance & New Year UI
-    const val THEME_STYLE = "theme_style" // 0=Default, 1=LiquidGlass, 2=OLED, 3=NewYear, 4=Material3
+    // 5. Appearance & New Year UI (exact iOS CLDDesign + CLDAccent + CLDNewYearPalette)
+    const val THEME_STYLE = "theme_style" // 0=MeowTok (Material 3), 1=LiquidGlass, 2=NothingUI, 3=NewYear
+    const val ACCENT_PRESET = "accent_preset" // 0=Cloud, 1=Green, 2=Purple, 3=Blue, 4=Amber, 5=Graphite
     const val ACCENT_COLOR = "accent_color"
+    const val NEWYEAR_PALETTE = "newyear_palette" // 0=Pine & Gold, 1=Frost & Aurora, 2=Velvet Crimson
     const val NEWYEAR_SNOW = "newyear_snow"
     const val NEWYEAR_GARLAND = "newyear_garland"
     const val NEWYEAR_SNOWCAPS = "newyear_snowcaps"
@@ -152,7 +154,9 @@ object MeowPrefs {
     val sponsorBlockToast: Boolean get() = getBool(SPONSORBLOCK_TOAST, true)
 
     val themeStyle: Int get() = getInt(THEME_STYLE, 0)
-    val accentColor: Int get() = getInt(ACCENT_COLOR, 0xFF9B7BFF.toInt())
+    val accentPreset: Int get() = getInt(ACCENT_PRESET, 0)
+    val accentColor: Int get() = getInt(ACCENT_COLOR, 0xFFA78BFA.toInt())
+    val newYearPalette: Int get() = getInt(NEWYEAR_PALETTE, 0)
     val newYearSnow: Boolean get() = getBool(NEWYEAR_SNOW, true)
     val newYearGarland: Boolean get() = getBool(NEWYEAR_GARLAND, true)
     val newYearSnowcaps: Boolean get() = getBool(NEWYEAR_SNOWCAPS, true)

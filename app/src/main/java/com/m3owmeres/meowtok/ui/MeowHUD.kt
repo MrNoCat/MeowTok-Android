@@ -1,8 +1,6 @@
 package com.m3owmeres.meowtok.ui
 
 import android.app.Activity
-import android.graphics.Color
-import android.graphics.Typeface
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -14,11 +12,12 @@ import android.widget.TextView
 import com.m3owmeres.meowtok.theme.MeowTheme
 
 /**
- * Floating bottom progress HUD card (Android counterpart of iOS CLDDownloadHUD).
+ * Floating bottom progress HUD card (1-to-1 Android counterpart of iOS CLDDownloadHUD,
+ * complete with MeowTheme colors, Nunito font, and sculpted New Year snowcap!).
  */
 class MeowHUD private constructor(private val activity: Activity) {
     private val main = Handler(Looper.getMainLooper())
-    private var root: LinearLayout? = null
+    private var root: MeowCardFrame? = null
     private var titleView: TextView? = null
     private var subView: TextView? = null
     private var progressBar: ProgressBar? = null
@@ -28,46 +27,49 @@ class MeowHUD private constructor(private val activity: Activity) {
             val decor = activity.window?.decorView as? ViewGroup ?: return@post
             val dp = { v: Int -> MeowTheme.dp(activity, v) }
 
-            val card = LinearLayout(activity).apply {
+            val frame = MeowCardFrame(activity, 20, MeowTheme.surface2).apply {
+                elevation = dp(12).toFloat()
+            }
+            val inner = LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
-                background = MeowTheme.roundedCard(activity, 18, MeowTheme.surfaceBg, MeowTheme.borderStroke)
-                setPadding(dp(16), dp(12), dp(16), dp(12))
-                elevation = dp(10).toFloat()
+                setPadding(dp(16), dp(14), dp(16), dp(12))
             }
             val tvTitle = TextView(activity).apply {
                 text = title
-                setTextColor(Color.WHITE)
-                textSize = 14.5f
-                typeface = Typeface.DEFAULT_BOLD
+                setTextColor(MeowTheme.textPrimary)
+                textSize = 15f
+                typeface = MeowTheme.displayFont(activity, bold = true)
             }
             val tvSub = TextView(activity).apply {
                 text = subtitle
                 setTextColor(MeowTheme.textMuted)
                 textSize = 12.5f
+                typeface = MeowTheme.bodyFont(activity, bold = false)
                 setPadding(0, dp(2), 0, dp(6))
             }
             val bar = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = 100
-                progress = 12
+                progress = 14
                 isIndeterminate = false
             }
 
-            card.addView(tvTitle)
-            card.addView(tvSub)
-            card.addView(bar)
+            inner.addView(tvTitle)
+            inner.addView(tvSub)
+            inner.addView(bar)
+            frame.addView(inner)
 
             val lp = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
             ).apply {
-                leftMargin = dp(18)
-                rightMargin = dp(18)
+                leftMargin = dp(16)
+                rightMargin = dp(16)
                 bottomMargin = dp(82)
             }
-            decor.addView(card, lp)
+            decor.addView(frame, lp)
 
-            root = card
+            root = frame
             titleView = tvTitle
             subView = tvSub
             progressBar = bar

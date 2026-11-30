@@ -4,7 +4,6 @@ import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.app.Activity
 import android.graphics.Color
-import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.ViewGroup
@@ -16,11 +15,11 @@ import com.m3owmeres.meowtok.core.MeowAssets
 import com.m3owmeres.meowtok.core.MeowVersion
 
 /**
- * Exact iOS MeowTok launch screen (matching photo #2):
- * - Warm gold-sand gradient (or New Year / OLED / Glass background matching active theme)
+ * Exact iOS MeowTok launch screen (matching photo #2 1-to-1):
+ * - Warm gold-sand gradient (or New Year / Glass / Nothing background)
  * - Soft circular halo ring around the rounded-squircle sleeping cat icon
- * - Bold white "🐾 MeowTok" title + "vX.Y.Z · @m3owmeres" subtitle
- * - Shown once on cold launch, fades out seamlessly in ~0.85s
+ * - Rounded Nunito bold white "🐾 MeowTok" title + "vX.Y.Z · @m3owmeres" subtitle
+ * - Shown once on cold launch, fades out smoothly in ~0.85s
  */
 object MeowSplashOverlay {
     @Volatile
@@ -34,10 +33,10 @@ object MeowSplashOverlay {
         val dp = { v: Int -> MeowTheme.dp(activity, v) }
 
         val colors = when (MeowTheme.style) {
-            MeowTheme.STYLE_NEW_YEAR -> intArrayOf(0xFF0E2A45.toInt(), 0xFF071524.toInt())
-            MeowTheme.STYLE_OLED -> intArrayOf(0xFF09090C.toInt(), 0xFF000000.toInt())
-            MeowTheme.STYLE_LIQUID_GLASS -> intArrayOf(0xFF21183A.toInt(), 0xFF100C1E.toInt())
-            else -> intArrayOf(0xFFC5B186.toInt(), 0xFF93825D.toInt()) // Exact iOS warm-gold launch!
+            MeowTheme.DESIGN_NEW_YEAR -> intArrayOf(MeowTheme.tokens.surface2, MeowTheme.tokens.bg0)
+            MeowTheme.DESIGN_NOTHING -> intArrayOf(0xFF0A0A0A.toInt(), 0xFF000000.toInt())
+            MeowTheme.DESIGN_GLASS -> intArrayOf(0xFF231A3D.toInt(), 0xFF0C0916.toInt())
+            else -> intArrayOf(0xFFC5B186.toInt(), 0xFF93825D.toInt())
         }
 
         val overlay = LinearLayout(activity).apply {
@@ -48,7 +47,6 @@ object MeowSplashOverlay {
             elevation = dp(30).toFloat()
         }
 
-        // Halo ring around rounded-squircle sleeping cat icon
         val haloSize = dp(138)
         val iconSize = dp(98)
         val halo = FrameLayout(activity).apply {
@@ -77,7 +75,7 @@ object MeowSplashOverlay {
             text = "🐾 MeowTok"
             setTextColor(Color.WHITE)
             textSize = 27f
-            typeface = Typeface.create("sans-serif-rounded", Typeface.BOLD)
+            typeface = MeowAssets.loadNunito(activity, bold = true)
             gravity = Gravity.CENTER
             setPadding(0, dp(20), 0, dp(4))
         }
@@ -87,6 +85,7 @@ object MeowSplashOverlay {
             text = "v${MeowVersion.VERSION} · ${MeowVersion.OWNER}"
             setTextColor(0xD8FFFFFF.toInt())
             textSize = 13.5f
+            typeface = MeowAssets.loadNunito(activity, bold = false)
             gravity = Gravity.CENTER
         }
         overlay.addView(sub)
