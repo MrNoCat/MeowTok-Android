@@ -26,16 +26,18 @@ if [ -f "$ICON_PNG" ] && [ -f "build/rebrand_apk.py" ]; then
     curl -fL --retry 3 -o "$APKEDITOR_JAR" "$AE_URL"
   fi
 
-  DEC_DIR="$(mktemp -d)"
+  DEC_DIR="/tmp/meowtok_dec_$$"
+  rm -rf "$DEC_DIR"
   REBRANDED_APK="/tmp/TikTok-rebranded.apk"
+  rm -f "$REBRANDED_APK"
   echo "Decoding resources (skipping DEX) with APKEditor..."
-  java -Xmx4g -jar "$APKEDITOR_JAR" d -t json -dex -i "$TIKTOK_APK" -o "$DEC_DIR"
+  java -Xmx4g -jar "$APKEDITOR_JAR" d -t json -dex -f -i "$TIKTOK_APK" -o "$DEC_DIR"
 
   echo "Applying MeowTok name & exact iOS cat icon..."
   python3 build/rebrand_apk.py "$DEC_DIR" "$ICON_PNG"
 
   echo "Rebuilding rebranded APK..."
-  java -Xmx4g -jar "$APKEDITOR_JAR" b -i "$DEC_DIR" -o "$REBRANDED_APK"
+  java -Xmx4g -jar "$APKEDITOR_JAR" b -f -i "$DEC_DIR" -o "$REBRANDED_APK"
   rm -rf "$DEC_DIR"
   BASE_FOR_PATCH="$REBRANDED_APK"
 fi

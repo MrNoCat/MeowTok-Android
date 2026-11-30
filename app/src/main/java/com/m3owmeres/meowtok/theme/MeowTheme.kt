@@ -10,6 +10,17 @@ object MeowTheme {
     const val STYLE_LIQUID_GLASS = 1
     const val STYLE_OLED = 2
     const val STYLE_NEW_YEAR = 3
+    const val STYLE_MATERIAL3 = 4
+
+    val ACCENT_SWATCHES = intArrayOf(
+        0xFF9B7BFF.toInt(), // Violet (MeowTok signature)
+        0xFFFF6B9D.toInt(), // Sakura Pink
+        0xFF5EC8FF.toInt(), // Frost Cyan
+        0xFF3FE08D.toInt(), // Emerald
+        0xFFFFD166.toInt(), // Warm Gold
+        0xFFFF5C5C.toInt(), // Crimson
+        0xFFFFFFFF.toInt()  // Pure White
+    )
 
     val style: Int get() = MeowPrefs.themeStyle
     val isNewYear: Boolean get() = style == STYLE_NEW_YEAR
@@ -21,26 +32,29 @@ object MeowTheme {
 
     val surfaceBg: Int
         get() = when (style) {
-            STYLE_NEW_YEAR -> 0xF00B1C2C.toInt()
-            STYLE_LIQUID_GLASS -> 0xDD141320.toInt()
+            STYLE_NEW_YEAR -> 0xF50A1A2B.toInt()
+            STYLE_LIQUID_GLASS -> 0xE6141222.toInt()
             STYLE_OLED -> 0xFF000000.toInt()
-            else -> 0xFF14131D.toInt()
+            STYLE_MATERIAL3 -> 0xFF141218.toInt()
+            else -> 0xFF12111B.toInt()
         }
 
     val cardBg: Int
         get() = when (style) {
-            STYLE_NEW_YEAR -> 0xFF12283D.toInt()
-            STYLE_LIQUID_GLASS -> 0xCC1E1C2E.toInt()
+            STYLE_NEW_YEAR -> 0xFF12283E.toInt()
+            STYLE_LIQUID_GLASS -> 0xCC1E1B30.toInt()
             STYLE_OLED -> 0xFF0E0E12.toInt()
-            else -> 0xFF1E1C2B.toInt()
+            STYLE_MATERIAL3 -> 0xFF211F26.toInt()
+            else -> 0xFF1C1A28.toInt()
         }
 
     val borderStroke: Int
         get() = when (style) {
-            STYLE_NEW_YEAR -> 0x55A7E3FF
-            STYLE_LIQUID_GLASS -> 0x40FFFFFF
-            STYLE_OLED -> 0x22FFFFFF
-            else -> 0x28FFFFFF
+            STYLE_NEW_YEAR -> 0x66A7E3FF
+            STYLE_LIQUID_GLASS -> 0x48FFFFFF
+            STYLE_OLED -> 0x24FFFFFF
+            STYLE_MATERIAL3 -> 0x30C8BFFF
+            else -> 0x26FFFFFF
         }
 
     val textPrimary: Int get() = Color.WHITE

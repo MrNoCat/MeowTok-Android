@@ -29,6 +29,7 @@ class MeowTokEntry : IXposedHookZygoteInit, IXposedHookLoadPackage {
         if (lpparam.packageName !in TARGET_PACKAGES) return
         MeowLogger.log("MeowTok v${MeowVersion.VERSION} (${MeowVersion.OWNER}) loaded into ${lpparam.packageName}")
 
+        runSafely("MeowCrashCatch") { com.m3owmeres.meowtok.core.MeowCrashCatch.install() }
         runSafely("ThemeAndUIHook") { ThemeAndUIHook.install(lpparam) }
         runSafely("AdBlockHook") { AdBlockHook.install(lpparam) }
         runSafely("RegionHook") { RegionHook.install(lpparam) }
@@ -36,6 +37,8 @@ class MeowTokEntry : IXposedHookZygoteInit, IXposedHookLoadPackage {
         runSafely("DownloadHook") { DownloadHook.install(lpparam) }
         runSafely("FeedVideoHook") { FeedVideoHook.install(lpparam) }
         runSafely("SponsorBlockHook") { SponsorBlockHook.install(lpparam) }
+        runSafely("FunAndVisualsHook") { FunAndVisualsHook.install(lpparam) }
+        runSafely("InboxAndCommentsHook") { InboxAndCommentsHook.install(lpparam) }
     }
 
     private inline fun runSafely(name: String, block: () -> Unit) {

@@ -34,37 +34,49 @@ object MeowPrefs {
 
     fun remove(key: String) { sp()?.edit()?.remove(key)?.apply() }
 
-    // --- Feature Keys (full parity with iOS MeowTok) ---
-    // Feed & Video
+    fun resetAll() {
+        sp()?.edit()?.clear()?.apply()
+    }
+
+    // --- Full iOS MeowTok Feature Parity Keys ---
+    // 1. Feed & Video
     const val NO_ADS = "no_ads"
     const val NO_WATERMARK = "no_watermark"
     const val UNLOCK_DOWNLOAD = "unlock_download"
     const val AUTO_SCROLL = "auto_scroll"
     const val CLEAN_UI = "clean_ui"
+    const val HIDE_TOP_TABS = "hide_top_tabs"
     const val SKIP_LIVE = "skip_live"
     const val EXACT_DATES = "exact_dates"
     const val FILL_SCREEN = "fill_screen"
     const val ANTI_HDR = "anti_hdr"
     const val ALWAYS_SEEKBAR = "always_seekbar"
-    const val PLAYBACK_SPEED = "playback_speed" // float: 1.0, 1.25, 1.5, 2.0, 3.0
+    const val SEEK_WAVE = "seek_wave"
+    const val VIDEO_META = "video_meta"
+    const val ROUND_COVERS = "round_covers"
+    const val BEAT_HAPTICS = "beat_haptics"
+    const val AMBIENT_GLOW = "ambient_glow"
+    const val PLAYBACK_SPEED = "playback_speed"
+    const val REMEMBER_SPEED = "remember_speed"
     const val FAST_LAUNCH = "fast_launch"
     const val TRAFFIC_SAVER = "traffic_saver"
 
-    // Region & Privacy
+    // 2. Region & Privacy / Ghost
     const val REGION_ENABLED = "region_enabled"
-    const val REGION_CODE = "region_code" // US, GB, DE, KZ, BY, UA, JP, KR, FR, TR, CA, AU, NL, SE, PL, BR
+    const val REGION_CODE = "region_code"
     const val GHOST_STORIES = "ghost_stories"
     const val GHOST_PROFILE = "ghost_profile"
     const val GHOST_TYPING = "ghost_typing"
     const val GHOST_READ = "ghost_read"
     const val GHOST_ONLINE = "ghost_online"
     const val BLOCK_TELEMETRY = "block_telemetry"
+    const val EXTERNAL_BROWSER = "external_browser"
 
-    // SponsorBlock
+    // 3. SponsorBlock
     const val SPONSORBLOCK_ENABLED = "sponsorblock_enabled"
     const val SPONSORBLOCK_TOAST = "sponsorblock_toast"
 
-    // Music (Yandex Music & Spotify)
+    // 4. Music (Yandex Music & Spotify)
     const val YM_TOKEN = "ym_token"
     const val YM_UID = "ym_uid"
     const val YM_COOKIE = "ym_cookie"
@@ -77,13 +89,29 @@ object MeowPrefs {
     const val SP_PLAYLIST_ID = "sp_playlist_id"
     const val SP_PLAYLIST_TITLE = "sp_playlist_title"
 
-    // Theme & UI
-    const val THEME_STYLE = "theme_style" // 0=Default, 1=LiquidGlass, 2=OLED, 3=NewYear
-    const val ACCENT_COLOR = "accent_color" // ARGB int
+    // 5. Appearance & New Year UI
+    const val THEME_STYLE = "theme_style" // 0=Default, 1=LiquidGlass, 2=OLED, 3=NewYear, 4=Material3
+    const val ACCENT_COLOR = "accent_color"
     const val NEWYEAR_SNOW = "newyear_snow"
     const val NEWYEAR_GARLAND = "newyear_garland"
+    const val NEWYEAR_SNOWCAPS = "newyear_snowcaps"
+    const val LIKE_MORPH = "like_morph"
+    const val TYPING_DUST = "typing_dust"
+    const val OLED_BURNIN_GUARD = "oled_burnin_guard"
+    const val HIGH_REFRESH_RATE = "high_refresh_rate"
 
-    // Auto-Update
+    // 6. Comments, Inbox & Streaks
+    const val COMMENT_COPY = "comment_copy"
+    const val MESSAGE_EXACT_TIME = "message_exact_time"
+    const val STREAK_GUARD = "streak_guard"
+
+    // 7. Fun & Extras (Motion Cues, Pill Position)
+    const val MOTION_CUES = "motion_cues"
+    const val ZERO_G = "zero_g"
+    const val PILL_X = "pill_x"
+    const val PILL_Y = "pill_y"
+
+    // 8. Auto-Update
     const val AUTO_UPDATE = "auto_update"
     const val LAST_UPDATE_CHECK = "last_update_check"
     const val SKIPPED_VERSION = "skipped_version"
@@ -94,12 +122,19 @@ object MeowPrefs {
     val unlockDownload: Boolean get() = getBool(UNLOCK_DOWNLOAD, true)
     val autoScroll: Boolean get() = getBool(AUTO_SCROLL, false)
     val cleanUI: Boolean get() = getBool(CLEAN_UI, false)
+    val hideTopTabs: Boolean get() = getBool(HIDE_TOP_TABS, false)
     val skipLive: Boolean get() = getBool(SKIP_LIVE, false)
     val exactDates: Boolean get() = getBool(EXACT_DATES, true)
     val fillScreen: Boolean get() = getBool(FILL_SCREEN, false)
     val antiHdr: Boolean get() = getBool(ANTI_HDR, false)
     val alwaysSeekbar: Boolean get() = getBool(ALWAYS_SEEKBAR, true)
+    val seekWave: Boolean get() = getBool(SEEK_WAVE, true)
+    val videoMeta: Boolean get() = getBool(VIDEO_META, false)
+    val roundCovers: Boolean get() = getBool(ROUND_COVERS, true)
+    val beatHaptics: Boolean get() = getBool(BEAT_HAPTICS, false)
+    val ambientGlow: Boolean get() = getBool(AMBIENT_GLOW, false)
     val playbackSpeed: Float get() = getFloat(PLAYBACK_SPEED, 1.0f)
+    val rememberSpeed: Boolean get() = getBool(REMEMBER_SPEED, true)
     val fastLaunch: Boolean get() = getBool(FAST_LAUNCH, true)
     val trafficSaver: Boolean get() = getBool(TRAFFIC_SAVER, false)
 
@@ -111,6 +146,7 @@ object MeowPrefs {
     val ghostRead: Boolean get() = getBool(GHOST_READ, false)
     val ghostOnline: Boolean get() = getBool(GHOST_ONLINE, false)
     val blockTelemetry: Boolean get() = getBool(BLOCK_TELEMETRY, true)
+    val externalBrowser: Boolean get() = getBool(EXTERNAL_BROWSER, false)
 
     val sponsorBlockEnabled: Boolean get() = getBool(SPONSORBLOCK_ENABLED, true)
     val sponsorBlockToast: Boolean get() = getBool(SPONSORBLOCK_TOAST, true)
@@ -119,13 +155,25 @@ object MeowPrefs {
     val accentColor: Int get() = getInt(ACCENT_COLOR, 0xFF9B7BFF.toInt())
     val newYearSnow: Boolean get() = getBool(NEWYEAR_SNOW, true)
     val newYearGarland: Boolean get() = getBool(NEWYEAR_GARLAND, true)
+    val newYearSnowcaps: Boolean get() = getBool(NEWYEAR_SNOWCAPS, true)
+    val likeMorph: Boolean get() = getBool(LIKE_MORPH, true)
+    val typingDust: Boolean get() = getBool(TYPING_DUST, false)
+    val oledBurnInGuard: Boolean get() = getBool(OLED_BURNIN_GUARD, false)
+    val highRefreshRate: Boolean get() = getBool(HIGH_REFRESH_RATE, true)
+
+    val commentCopy: Boolean get() = getBool(COMMENT_COPY, true)
+    val messageExactTime: Boolean get() = getBool(MESSAGE_EXACT_TIME, true)
+    val streakGuard: Boolean get() = getBool(STREAK_GUARD, false)
+
+    val motionCues: Boolean get() = getBool(MOTION_CUES, false)
+    val zeroG: Boolean get() = getBool(ZERO_G, false)
     val autoUpdate: Boolean get() = getBool(AUTO_UPDATE, true)
 
     fun exportJson(): String {
         val all = sp()?.all ?: return "{}"
         val obj = JSONObject()
         for ((k, v) in all) {
-            if (k.contains("token") || k.contains("cookie")) continue
+            if (k.contains("token") || k.contains("cookie") || k.contains("crash")) continue
             obj.put(k, v)
         }
         return obj.toString(2)

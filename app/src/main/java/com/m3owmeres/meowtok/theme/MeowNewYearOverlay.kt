@@ -165,6 +165,26 @@ class MeowNewYearOverlay(context: Context) : View(context), Choreographer.FrameC
             }
         }
 
+        // Frosted snowcap rim above the bottom tabbar (matching iOS New Year UI!)
+        if (MeowPrefs.newYearSnowcaps && height > 200) {
+            val barY = height - 60f * d
+            val cap = Path().apply {
+                moveTo(0f, barY)
+                val bumps = 9
+                val step = w / bumps
+                for (i in 0 until bumps) {
+                    val xMid = i * step + step * 0.5f
+                    val xEnd = (i + 1) * step
+                    quadTo(xMid, barY - 6.5f * d, xEnd, barY)
+                }
+                lineTo(w, barY + 4f * d)
+                lineTo(0f, barY + 4f * d)
+                close()
+            }
+            snowPaint.alpha = 195
+            canvas.drawPath(cap, snowPaint)
+        }
+
         // Falling snow
         if (MeowPrefs.newYearSnow) {
             for (f in flakes) {
